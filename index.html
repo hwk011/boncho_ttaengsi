@@ -128,7 +128,7 @@
     <option value="sequential">정방향 </option>
   </select>
 
-  <button onclick="pickRandom()">다음 문제 (→)</button>
+  <button onclick="nextQuestionWithProgress()">다음 문제 (→)</button>
   <button class="btn-blue" onclick="toggleAnswer()">정답 확인 (Space)</button>
 </div>
 
@@ -346,7 +346,6 @@
     solvedInRound++;
 
     // 현재 선택된 유형의 진도에 문항 1개 반영 (새 회독의 첫 문제인 1 / N 부터 다시 시작)
-    markAsSolved(currentQuizItem.id, filter);
     renderQuizStage();
   }
 
@@ -355,7 +354,7 @@
     const badge = TYPE_LABELS[currentQuizItem.type];
     document.getElementById('answerBox').style.display = 'none';
     document.getElementById('quizStatus').innerHTML = 
-      `현재 회독: <strong>${solvedInRound} / ${totalInRound}</strong> &nbsp;|&nbsp; 유형: <span class="badge ${badge.cls}">${badge.text}</span> (사진 ${currentQuizItem.images.length}장)`;
+      ` <strong>${solvedInRound} / ${totalInRound}</strong> &nbsp;|&nbsp; 유형: <span class="badge ${badge.cls}">${badge.text}</span> (사진 ${currentQuizItem.images.length}장)`;
     document.getElementById('quizPrompt').innerText = currentQuizItem.prompt;
 
     const imgWrap = document.getElementById('quizImgs');
@@ -661,13 +660,21 @@
     a.click();
     URL.revokeObjectURL(url);
   }
+// '다음 문제' 버튼이나 오른쪽 화살표 키를 눌렀을 때 실행할 함수
+  function nextQuestionWithProgress() {
+    if (currentQuizItem) {
+      const filter = document.getElementById('filterType').value;
+      markAsSolved(currentQuizItem.id, filter);
+    }
+    pickRandom();
+  }
 
   // 단축키 지원
   document.addEventListener('keydown', (e) => {
     const tag = document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (quizData.length === 0) return;
-    if (e.code === 'ArrowRight') pickRandom();
+    if (e.code === 'ArrowRight') nextQuestionWithProgress();
     if (e.code === 'Space') { e.preventDefault(); toggleAnswer(); }
   });
 </script>
